@@ -10,10 +10,11 @@ plugin decides when to read and write.
 
 ## Features
 
-- **Memory tool**: the agent can recall, remember, forget, list, and inspect
-  statistics without asking the user to repeat prior decisions.
+- **Memory tool**: the agent can recall, remember, forget, mark a memory
+  stale, list, and inspect statistics without asking the user to repeat prior
+  decisions.
 - **Automatic recall**: relevant memories are appended to user messages
-  before the model sees them. Enabled by default.
+  before the model sees them, each with its memory id. Enabled by default.
 - **Background learning**: after a turn or a compaction, a weak-tier subagent
   reads the recent transcript and proposes observations and memory changes.
   The store validates and applies them atomically. Disabled by default.
@@ -163,6 +164,7 @@ The agent calls the `memory` tool with one of these actions:
 | `recall` | Rank active memories against a query. |
 | `remember` | Store one self-contained statement. |
 | `forget` | Archive a memory by id, or by query when the match is clear. |
+| `stale` | Archive a memory shown in the advisory context when current evidence contradicts it. |
 | `list` | List memories, optionally filtered by status, type, scope, or query. |
 | `stats` | Show memory counts and the store location. |
 
@@ -170,6 +172,10 @@ A memory has a type (`fact`, `convention`, `habit`, `decision`, `workflow`,
 `episode`, `hypothesis`) and a scope (`user`, `project`, `repository`,
 `session`). Conventions, decisions, and workflows default to project scope.
 Episodes default to session scope. Other memories default to user scope.
+
+The advisory context shows an id for each memory. When one is outdated or wrong,
+the agent calls the tool with `action = "stale"` and that id. The memory is
+archived: it stops appearing in recall but remains in the store for inspection.
 
 Memories also carry a confidence and a strength. Storing the same memory again
 reinforces it. The store can apply decay, which weakens unused memories,
